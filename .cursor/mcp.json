@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "playwright": {
+      "command": "npx -y @playwright/mcp@v0.0.41",
+      "env": {},
+      "args": []
+    }
+  }
+}

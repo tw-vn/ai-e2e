@@ -1,0 +1,25 @@
+---
+globs: *.ts,*.tsx
+description: TypeScript coding standards and best practices
+---
+
+# TypeScript Coding Standards
+
+## Code Style
+- Use single quotes for strings
+- Use semicolons
+- Use 2-space indentation
+- Maximum line length: 80 characters
+- Use trailing commas in ES5 (objects, arrays)
+
+## TypeScript Best Practices
+- Always use explicit types for function parameters and return types when not obvious
+- Use `interface` for object shapes, `type` for unions and computed types
+- Prefer `const` over `let`, avoid `var`
+- Use arrow functions for short functions, regular functions for complex logic
+- Use optional chaining (`?.`) and nullish coalescing (`??`) operators
+
+## Error Handling
+- Use try-catch blocks for async operations that might fail
+- Throw meaningful error messages
+- Use type guards for runtime type checking

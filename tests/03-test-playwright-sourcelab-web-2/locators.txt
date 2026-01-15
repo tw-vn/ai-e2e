@@ -1,0 +1,15 @@
+username:[data-test="username"]
+password:[data-test="password"]
+login_button:[data-test="login-button"]
+inventory_item:.inventory_item
+add_to_cart_button:button:has-text("Add to cart")
+shopping_cart_link:[data-test="shopping-cart-link"]
+checkout_button:[data-test="checkout"]
+first_name_input:[data-test="firstName"]
+last_name_input:[data-test="lastName"]
+postal_code_input:[data-test="postalCode"]
+continue_button:[data-test="continue"]
+item_name_label:.inventory_item_name
+item_price_label:.inventory_item_price
+finish_button:[data-test="finish"]
+complete_header_label:[data-test="complete-header"]

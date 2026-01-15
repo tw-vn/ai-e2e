@@ -1,0 +1,68 @@
+---
+globs: tests/**/*.spec.ts,tests/**/*.test.ts
+description: Playwright testing best practices and patterns
+---
+
+# Playwright Testing Guidelines
+
+## Test File Structure
+- All test files should be in the `tests/` directory
+- Use `.spec.ts` extension for test files
+- Import from `@playwright/test` for test utilities
+
+## Test Organization
+```typescript
+import { test, expect, Page } from '@playwright/test';
+
+test('should do something specific', {tag: ['@prod']}, async ({ page }: { page: Page }) => {
+    // Test implementation
+});
+```
+
+## Waiting for email
+
+```typescript
+import { createMailinatorClient } from './tools/mailinator';
+
+const client = await createMailinatorClient();
+const emailUrl = await client.waitUntilEmailArrived('inbox', 'subject');
+await page.goto(emailUrl);
+```
+
+## Best Practices
+
+- Every test case must be independent, not dependent on each other.
+- Test case file under the child directory should not be depend on any other PageObject under the other child directory.
+
+## Common Patterns
+- **Navigation**: `await page.goto('https://example.com')`
+- **Element interaction**: `await page.getByRole('button', { name: 'Submit' }).click()`
+- **Form filling**: `await page.getByLabel('Email').fill('test@example.com')`
+- **Assertions**: `await expect(page).toHaveTitle(/Expected Title/)`
+- **Waiting**: `await page.waitForLoadState('networkidle')`
+
+## Locator Strategy for playwright
+
+- Prioritize user-facing attributes, Use `getByRole(), getByLabel(), getByText(), getByPlaceholder(), getByTitle(), getByAltText()` as much as possible, as these are more resilient to DOM changes and reflect the user's perspective.
+- Avoid XPath, Use XPath only as a last resort for complex scenarios where other locators are insufficient.
+- Use CSS selectors, `page.locator`,as a fallback, Employ simple and clear CSS selectors when user-facing attributes are not suitable.
+- Leverage chaining and filtering, Combine locators and use methods like filter() to precisely target elements within a specific context.
+  - When generating test code, **ALWAYS use chaining and filtering**, making sure all selectors locate the significant parent component, then narrow down by filter, following example:
+   ```
+   const product = page.getByRole('listitem').filter({ hasText: 'Product 2' });
+   // Suggested: filter locators by text or by another locator.
+   page
+   .getByRole('listitem')
+   .filter({ hasText: 'Product 2' })
+   .getByRole('button', { name: 'Add to cart' });
+
+   // No filter, not allow:
+   page.getByRole('button', { name: 'submit' });
+
+   // No allow:
+   page.locator('button.buttonIcon.episode-actions-later');
+   ```
+
+## PageObject
+
+Follow the @page-object rules to implement the PageObject.

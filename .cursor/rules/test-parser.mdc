@@ -1,0 +1,53 @@
+---
+alwaysApply: false
+---
+
+# Rule to parse test criteria in markdown
+
+<parse_rules>
+  <rule name="file_mapping">
+  src/cases `<name>.md` → tests `<name>/<name>.spec.ts` (TypeScript)
+  </rule>
+  <rule name="title_mapping">
+  Title section contains `Case` → a `test(title)` block
+  Title section without `Case` → a helper `function` (normalized from title)
+  </rule>
+  <rule name="dependency_analysis">
+  Analysis the dependency of each section(case, function) based the hierarchy of title.
+  </rule>
+</parse_rules>
+
+## Parse Placeholder
+
+All the placeholder are start the word with `$`, or words wrap with `${}`, for examle
+- `${value_name}` or `$value_name` are the placeholder for - `value_name`.
+
+<placeholder_mapping>
+  <rule name="tag">
+  All the `tag`, must be set in test like `test('title', {tag: ['@prod']}, async ({ page }) => { ... })`
+  </rule>
+  <rule name="env">
+  If prefix with `env.`, example `env.value_name`, it would call `process.env.value_name` to retrieve the value
+  </rule>
+</placeholder_mapping>
+
+## Parser output shape
+
+```json
+{
+  "files": [
+    {
+      "sourcePath": "src/<name>.md",
+      "testPath": "tests/<name>/<name>.spec.ts",
+      "sections": [
+        {
+          "title": "Section title",
+          "isCase": true,
+          "prompts": ["GIVEN ... WHEN ... THEN ..."],
+          "dependOn": ["Section Title1", "Section Title2"]
+        }
+      ]
+    }
+  ]
+}
+```
