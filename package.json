@@ -1,9 +1,24 @@
 {
-  "name": "playwright-e2e-framework",
+  "name": "ai-e2e",
   "version": "1.0.0",
   "type": "module",
-  "main": "index.js",
+  "description": "AI-powered E2E test generation CLI using Cursor - Generate Playwright tests from natural language specifications",
+  "main": "./dist/index.js",
+  "bin": {
+    "ai-e2e": "./dist/cli/index.js"
+  },
+  "exports": {
+    ".": "./dist/index.js",
+    "./parser": "./dist/core/test-parser.js"
+  },
+  "files": [
+    "dist",
+    "templates"
+  ],
   "scripts": {
+    "build": "tsc && cp -r src/templates dist/",
+    "dev": "tsc --watch",
+    "cli": "node dist/cli/index.js",
     "test": "playwright test",
     "test:headed": "playwright test --headed",
     "test:ui": "playwright test --ui",
@@ -13,7 +28,8 @@
     "lint:fix": "eslint . --ext .ts,.js --fix",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "type-check": "tsc --noEmit"
+    "type-check": "tsc --noEmit",
+    "prepublishOnly": "npm run build"
   },
   "keywords": [
     "playwright",
@@ -23,11 +39,11 @@
     "typescript",
     "ai-assisted",
     "cursor",
-    "github-copilot"
+    "cli",
+    "test-generation"
   ],
   "author": "",
   "license": "ISC",
-  "description": "AI-powered Playwright E2E test automation framework with TypeScript - Generate test scripts from natural language specifications using Cursor or GitHub Copilot",
   "devDependencies": {
     "@eslint/js": "^9.36.0",
     "@playwright/test": "^1.55.0",
@@ -43,6 +59,8 @@
     "typescript": "^5.9.2"
   },
   "dependencies": {
-    "@playwright/mcp": "^0.0.41"
+    "@playwright/mcp": "^0.0.41",
+    "chalk": "^5.4.1",
+    "commander": "^13.1.0"
   }
 }

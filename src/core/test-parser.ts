@@ -1,7 +1,7 @@
-import * as fs from 'fs';
-import * as path from 'path';
+import * as fs from 'node:fs';
+import * as path from 'node:path';
 
-interface ParsedSection {
+export interface ParsedSection {
   title: string;
   isCase: boolean;
   prompts: string[];
@@ -10,13 +10,13 @@ interface ParsedSection {
   normalizedName: string;
 }
 
-interface ParsedFile {
+export interface ParsedFile {
   sourcePath: string;
   testPath: string;
   sections: ParsedSection[];
 }
 
-interface ParserOutput {
+export interface ParserOutput {
   files: ParsedFile[];
 }
 
@@ -518,8 +518,3 @@ ${functionBody}
   }
 }
 
-// CLI usage
-if (import.meta.url === `file://${process.argv[1]}`) {
-  const parser = new TestParser();
-  parser.run();
-}

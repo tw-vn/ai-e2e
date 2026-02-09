@@ -1,0 +1,35 @@
+---
+alwaysApply: false
+---
+
+<rule name="never_call_browser_take_screenshot">
+Never call `browser_take_screenshot` in `playwright mcp`, it will be failed. Call `browser_snapshot` instead of `browser_take_screenshot`.
+</rule>
+
+<rule name="all_generated_test_case_must_be_independent">
+All the generated test case must be independent, not dependent on each other.
+</rule>
+
+<rule name="screenshots">
+Screenshots, use `browser_snapshot` (**Never** run `browser_take_screenshot` in `playwright MCP`):
+  - Component specified: `expect(selected_component).toHaveScreenshot()`
+  - Otherwise: `expect(page).toHaveScreenshot()`
+</rule>
+
+<rule name="open_new_page">
+If the page opens a pop-up (e.g. pages opened by target="_blank" links), you can get a reference to it by listening to the popup event on the page.
+
+This event is emitted in addition to the browserContext.on('page') event, but only for popups relevant to this page.
+```
+// Start waiting for popup before clicking. Note no await.
+const popupPromise = page.waitForEvent('popup');
+await page.getByText('open the popup').click();
+const popup = await popupPromise;
+// Interact with the new popup normally.
+await popup.getByRole('button').click();
+```
+</rule>
+
+<rule name="close_browser_after_each_running">
+Close the browser after each running to ensure the next running with a new `GIVEN-WHEN-THEN` is running in a clean browser
+</rule>

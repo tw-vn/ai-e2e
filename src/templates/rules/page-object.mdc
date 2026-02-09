@@ -1,0 +1,40 @@
+---
+alwaysApply: false
+---
+
+## PageObject
+
+When generate test, Implement the POM design pattern to encapsulate page interactions and locators, improving reusability and maintainability. Use consistent and descriptive names for files, functions, and variables. Add a new folder - `pages` under test source file,and add the new class for the PageObject under the `pages` folder.
+
+- If navigated to new page, add new PageObject
+
+```
+class PageGoogle {
+  construct(private page | selector) {
+    this.page = page
+    // or this.selector = selector
+  }
+
+  async takeScreenshot() {
+    await expect(this.page).toHaveScreenshot();
+  }
+
+  async open() {
+    await this.page.goto('https://www.google.com/');
+  }
+
+  navigationBar(): Locator {
+    return this.page.getByRole('navigation');
+  }
+
+  async searchButton() {
+    await page
+      .getByRole('listitem')
+      .filter({ hasText: 'Product 2' })
+      .getByRole('button', { name: 'Add to cart' })
+      .click()
+  }
+}
+```
+
+Extract the reuable pattern to PageObject to eliminate duplication.

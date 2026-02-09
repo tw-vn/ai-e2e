@@ -1,0 +1,12 @@
+---
+alwaysApply: true
+description: Code quality and formatting standards
+---
+
+# The code style
+
+When generating code or refactoring, please follow these guidelines:
+
+1. No comments in the code, and prefer self-documenting code with meaningful function and variable names.
+2. Code is immutable by default, and only use mutable variables when necessary.
+3. Functions can not change global state. functions should be pure and return values based on their inputs.

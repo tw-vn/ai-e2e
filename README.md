@@ -1,182 +1,186 @@
-# Playwright E2E Test Automation Framework
+# ai-e2e
 
-An AI-powered Playwright end-to-end testing framework with TypeScript. This framework uses Cursor AI and Playwright MCP to generate test automation from natural language specifications.
+AI-powered E2E test generation CLI using Cursor. Generate Playwright tests from natural language specifications.
 
-## 🤖 AI-Powered Test Generation
+## Features
 
-Generate Playwright test cases from markdown specifications using the `/mk-e2e` command in Cursor.
+- Generate Playwright test cases from markdown specifications
+- Uses Cursor's headless agent for CI/CD pipeline integration
+- Automatic Page Object Model generation
+- Browser automation via Playwright MCP
 
-### How It Works
+## Installation
 
-1. **Write test specifications** in markdown (`src/cases/*.md`)
-2. **Run `/mk-e2e`** command in Cursor
-3. **AI generates complete tests** with Page Object Models
-4. **Tests validated** with Playwright MCP browser automation
-
-### Example Workflow
-
-**Markdown Specification** (`src/cases/03-test-playwright-sourcelab-web-2.md`):
-
-```markdown
-- Feature: Complete checkout flow successfully
-  - Background:
-    - Given the user is on the login page
-    - And the user logs in with standard_user / secret_sauce
-
-  - Scenario: Successfully purchase "Sauce Labs Fleece Jacket"
-    - When the user adds Sauce Labs Fleece Jacket to the cart
-    - And the user navigates to the cart page
-    - And the user clicks the checkout button
-    - And the user enters checkout information
-    - Then the checkout overview page should be displayed
-    - When the user clicks the finish button
-    - Then the order confirmation page should be displayed (take screenshot)
+```bash
+npm install ai-e2e
 ```
 
-**Generated Files** (by AI):
+Or install globally:
 
+```bash
+npm install -g ai-e2e
 ```
-tests/03-test-playwright-sourcelab-web-2/
-├── 03-test-playwright-sourcelab-web-2.spec.ts    # Test implementation
-├── pages/                                         # Page Object Models
-│   ├── LoginPage.ts
-│   ├── InventoryPage.ts
-│   ├── CartPage.ts
-│   ├── CheckoutInfoPage.ts
-│   ├── CheckoutOverviewPage.ts
-│   └── CheckoutCompletePage.ts
-├── locators.txt                                   # All locators used
-└── plan.md                                        # Execution plan & results
-```
-
-## 🚀 Quick Start
 
 ### Prerequisites
 
-- Node.js (v16 or higher, v20+ recommended)
-- npm
+- Node.js v18 or higher
+- [Cursor CLI](https://cursor.com/docs/cli/installation) installed and authenticated
+- Playwright browsers installed (`npx playwright install`)
 
-### Installation
+## Quick Start
 
-```bash
-# Install dependencies
-npm install
-
-# Install Playwright browsers
-npx playwright install
-```
-
-### Running Tests
+### 1. Initialize in your project
 
 ```bash
-# Run all tests
-npm test
-
-# Run tests with visible browser
-npm run test:headed
-
-# Run tests with Playwright UI
-npm run test:ui
-
-# Debug tests
-npm run test:debug
-
-# Show test report
-npm run test:report
+ai-e2e init
 ```
 
-## 📖 Available Scripts
+This will:
+- Copy Cursor rules to `.cursor/rules/`
+- Copy the `mk-e2e` command to `.cursor/commands/`
+- Create `ai-e2e.config.js` configuration file
+- Create `src/cases/` directory for test specifications
 
-### Testing
-- `npm test` - Run all tests (headless)
-- `npm run test:headed` - Run with visible browser
-- `npm run test:ui` - Playwright UI mode
-- `npm run test:debug` - Debug mode
-- `npm run test:report` - View test report
+### 2. Write a test specification
 
-### Code Quality
-- `npm run lint` - Run ESLint
-- `npm run lint:fix` - Fix ESLint issues
-- `npm run type-check` - TypeScript type checking
-- `npm run format` - Format code with Prettier
-- `npm run format:check` - Check formatting
-
-## 🎯 Using with Cursor IDE
-
-### Main Command
-
-**`/mk-e2e`** - Complete test generation workflow:
-1. Parses markdown test specifications
-2. Uses Playwright MCP to explore the web application
-3. Generates test code based on actual browser interactions
-4. Creates Page Object Models
-5. Runs tests and validates results
-6. Creates locators.txt with all discovered selectors
-
-### Example Usage
-
-```
-/mk-e2e @src/cases/03-test-playwright-sourcelab-web-2.md
-```
-
-The AI will:
-- Navigate to the target website using Playwright MCP
-- Discover and validate all locators
-- Generate robust test code
-- Create Page Objects following best practices
-- Run the test and verify it passes
-
-## 📁 Project Structure
-
-```
-.
-├── .cursor/
-│   ├── rules/              # AI assistance rules
-│   │   ├── test-parser.mdc         # Parse markdown specs
-│   │   ├── playwright-gen.mdc      # Generate with MCP
-│   │   ├── playwright-testing.mdc  # Testing best practices
-│   │   ├── page-object.mdc         # Page Object patterns
-│   │   ├── typescript-coding.mdc   # TypeScript standards
-│   │   └── code-quality.mdc        # Code quality rules
-│   └── commands/
-│       └── mk-e2e.md       # Main test generation command
-├── src/
-│   ├── cases/              # Markdown test specifications
-│   └── tools/
-│       └── test-parser.ts  # Test specification parser
-├── tests/                  # Generated Playwright tests
-│   └── <test-name>/
-│       ├── <test-name>.spec.ts     # Test implementation
-│       ├── pages/                  # Page Object Models
-│       ├── plan.md                 # Test generation plan
-│       └── locators.txt            # Locator references
-├── playwright.config.ts    # Playwright configuration
-├── tsconfig.json          # TypeScript configuration
-├── eslint.config.js       # ESLint configuration
-└── package.json           # Dependencies and scripts
-```
-
-## 📝 Writing Test Specifications
-
-Test specifications use GIVEN-WHEN-THEN or Feature/Scenario format:
-
-### Example 1: GIVEN-WHEN-THEN Format
+Create a markdown file in `src/cases/`:
 
 ```markdown
 # Login Flow
 
-- GIVEN a user visits the login page
-- WHEN the user enters valid credentials
-- THEN the user is redirected to the dashboard
-
-## Successful Login Case
-
-- WHEN user enters "username" and "password"
-- AND clicks the login button
-- THEN dashboard page is displayed (take screenshot)
+## Case: Successful Login
+- GIVEN a user visits the login page at https://example.com/login
+- WHEN the user enters "testuser" in the username field
+- AND the user enters "password123" in the password field
+- AND the user clicks the login button
+- THEN the user is redirected to the dashboard (take screenshot)
 ```
 
-### Example 2: Feature/Scenario Format
+### 3. Generate tests
+
+```bash
+ai-e2e generate src/cases/login-flow.md
+```
+
+This will invoke Cursor's headless agent to:
+- Parse the specification
+- Navigate the website using Playwright MCP
+- Generate test code with Page Objects
+- Validate the tests pass
+
+### 4. Run the tests
+
+```bash
+npm test
+```
+
+## CLI Commands
+
+### `ai-e2e init`
+
+Initialize ai-e2e in the current project.
+
+```bash
+ai-e2e init [options]
+
+Options:
+  -f, --force    Overwrite existing files
+```
+
+### `ai-e2e generate <spec>`
+
+Generate tests from a markdown specification.
+
+```bash
+ai-e2e generate <spec> [options]
+
+Arguments:
+  spec           Path to the markdown specification file
+
+Options:
+  -o, --output <dir>    Output directory for tests (default: "tests")
+  --dry-run             Show the prompt without executing Cursor agent
+  --timeout <ms>        Timeout in milliseconds (default: "300000")
+```
+
+## Configuration
+
+Create `ai-e2e.config.js` in your project root:
+
+```javascript
+export default {
+  specsDir: 'src/cases',
+  testsDir: 'tests',
+  cursorOptions: {
+    outputFormat: 'text',
+    timeout: 300000,
+  },
+};
+```
+
+## CI/CD Integration
+
+### GitHub Actions
+
+```yaml
+name: E2E Tests
+
+on: [push, pull_request]
+
+jobs:
+  e2e:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      
+      - name: Install Cursor CLI
+        run: curl https://cursor.com/install -fsS | bash
+      
+      - name: Install dependencies
+        run: npm ci
+      
+      - name: Install Playwright browsers
+        run: npx playwright install --with-deps
+      
+      - name: Generate E2E Tests
+        env:
+          CURSOR_API_KEY: ${{ secrets.CURSOR_API_KEY }}
+        run: npx ai-e2e generate src/cases/smoke-tests.md
+      
+      - name: Run tests
+        run: npm test
+```
+
+## Writing Test Specifications
+
+Test specifications use a GIVEN-WHEN-THEN format:
+
+### Basic Format
+
+```markdown
+# Feature Name
+
+## Case: Test Case Title
+- GIVEN [precondition]
+- WHEN [action]
+- AND [additional action]
+- THEN [expected result]
+```
+
+### With Screenshots
+
+Add `(take screenshot)` to capture visual evidence:
+
+```markdown
+- THEN the dashboard page is displayed (take screenshot)
+```
+
+### Feature/Scenario Format
 
 ```markdown
 - Feature: User Authentication
@@ -188,35 +192,59 @@ Test specifications use GIVEN-WHEN-THEN or Feature/Scenario format:
     - Then the user sees the dashboard
 ```
 
-### Key Features
+## Generated Output
 
-- **Page Objects**: Automatically generated for maintainability
-- **MCP Validation**: Locators verified against live browser
-- **Screenshots**: Add `(take screenshot)` for visual evidence
-- **Test Plans**: Detailed execution plans in `plan.md`
-- **Locator Documentation**: All selectors documented in `locators.txt`
+For a spec file `src/cases/login-flow.md`, the tool generates:
 
-## 🌐 Browser Support
+```
+tests/login-flow/
+├── login-flow.spec.ts      # Test implementation
+├── pages/                   # Page Object Models
+│   ├── LoginPage.ts
+│   └── DashboardPage.ts
+├── plan.md                  # Execution plan & results
+└── locators.txt             # All locators used
+```
 
-Tests run on Chromium by default. Configure additional browsers in `playwright.config.ts`:
+## Using with Cursor IDE
 
-- Chromium (Chrome/Edge)
-- Firefox
-- WebKit (Safari)
+You can also use the `/mk-e2e` command directly in Cursor:
 
-## 🎓 Learning Resources
+```
+/mk-e2e @src/cases/login-flow.md
+```
 
-- [Playwright Documentation](https://playwright.dev/)
-- [Playwright Best Practices](https://playwright.dev/docs/best-practices)
-- [Page Object Model Pattern](https://playwright.dev/docs/pom)
-- [Cursor AI Documentation](https://cursor.sh/docs)
+## Programmatic Usage
 
-## 📄 License
+```typescript
+import { TestParser, runCursorAgent, buildPrompt } from 'ai-e2e';
+
+const parser = new TestParser('src/cases', 'tests');
+const parsed = parser.parseMarkdownFile('src/cases/login.md');
+
+const prompt = buildPrompt('src/cases/login.md', 'tests');
+const result = await runCursorAgent(prompt, { force: true });
+```
+
+## Development
+
+```bash
+# Install dependencies
+npm install
+
+# Build
+npm run build
+
+# Run tests
+npm test
+
+# Type check
+npm run type-check
+
+# Lint
+npm run lint
+```
+
+## License
 
 ISC
-
-## 🙏 Acknowledgments
-
-- Built with [Playwright](https://playwright.dev/)
-- Powered by [Cursor AI](https://cursor.sh/)
-- Browser automation via [Playwright MCP](https://github.com/microsoft/playwright-mcp)
