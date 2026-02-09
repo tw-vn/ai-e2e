@@ -2,12 +2,18 @@ import * as fs from 'node:fs';
 import * as path from 'node:path';
 import chalk from 'chalk';
 import { loadConfig } from '../../core/config.js';
-import { buildPrompt, runCursorAgent } from '../../core/cursor-agent.js';
+import {
+  buildPrompt,
+  runCursorAgent,
+  checkSpecChanged,
+  saveSpecHash,
+} from '../../core/cursor-agent.js';
 
 interface GenerateOptions {
   input?: string;
   output?: string;
   model?: string;
+  force?: boolean;
   dryRun?: boolean;
   timeout?: string;
   ci?: boolean;
@@ -70,12 +76,14 @@ export async function generateCommand(options: GenerateOptions): Promise<void> {
   const validateOnly = options.validateOnly || false;
 
   const model = options.model || 'auto';
+  const forceRegenerate = options.force || false;
 
   console.log(chalk.cyan('Configuration:'));
   console.log(`  Input: ${inputPath}`);
   console.log(`  Tests output: ${testsDir}`);
   console.log(`  Model: ${model}`);
   console.log(`  Timeout: ${timeout}ms`);
+  console.log(`  Force regenerate: ${forceRegenerate ? 'yes' : 'no (skip unchanged specs)'}`);
   console.log(`  CI mode: ${ciMode ? 'enabled (skip review)' : 'disabled'}`);
   console.log(`  Validate only: ${validateOnly ? 'yes' : 'no'}`);
 
@@ -92,13 +100,26 @@ export async function generateCommand(options: GenerateOptions): Promise<void> {
     }
   }
 
-  const results: { file: string; success: boolean }[] = [];
+  const results: { file: string; success: boolean; skipped?: boolean }[] = [];
 
   for (const specPath of specFiles) {
     const specName = path.basename(specPath, '.md');
     console.log(chalk.cyan(`\n${'─'.repeat(60)}`));
     console.log(chalk.bold(`Processing: ${specName}`));
     console.log(chalk.cyan('─'.repeat(60)));
+
+    const changeResult = checkSpecChanged(specPath, testsDir);
+
+    if (!forceRegenerate && !changeResult.changed) {
+      console.log(chalk.yellow(`\n⊘ Skipped: ${changeResult.reason}`));
+      console.log(chalk.gray(`  Use --force to regenerate anyway`));
+      results.push({ file: specName, success: true, skipped: true });
+      continue;
+    }
+
+    if (changeResult.changed) {
+      console.log(chalk.gray(`  Change detected: ${changeResult.reason}`));
+    }
 
     const prompt = buildPrompt(specPath, testsDir, {
       skipReview: ciMode,
@@ -132,6 +153,7 @@ export async function generateCommand(options: GenerateOptions): Promise<void> {
     results.push({ file: specName, success: result.success });
 
     if (result.success) {
+      saveSpecHash(specPath, testsDir, changeResult.currentHash);
       console.log(chalk.green(`\n✓ ${specName} completed successfully`));
       console.log(chalk.gray(`  Output: ${testsDir}/${specName}/`));
     } else {
@@ -146,22 +168,33 @@ export async function generateCommand(options: GenerateOptions): Promise<void> {
   console.log(chalk.bold('Summary'));
   console.log('═'.repeat(60));
 
-  const successful = results.filter(r => r.success).length;
+  const successful = results.filter(r => r.success && !r.skipped).length;
+  const skipped = results.filter(r => r.skipped).length;
   const failed = results.filter(r => !r.success).length;
 
   results.forEach(r => {
-    const icon = r.success ? chalk.green('✓') : chalk.red('✗');
-    console.log(`  ${icon} ${r.file}`);
+    if (r.skipped) {
+      console.log(`  ${chalk.yellow('⊘')} ${r.file} ${chalk.gray('(unchanged)')}`);
+    } else {
+      const icon = r.success ? chalk.green('✓') : chalk.red('✗');
+      console.log(`  ${icon} ${r.file}`);
+    }
   });
 
   console.log();
-  console.log(`  ${chalk.green(`Passed: ${successful}`)}  ${chalk.red(`Failed: ${failed}`)}`);
+  const parts: string[] = [];
+  if (successful > 0) parts.push(chalk.green(`Passed: ${successful}`));
+  if (skipped > 0) parts.push(chalk.yellow(`Skipped: ${skipped}`));
+  if (failed > 0) parts.push(chalk.red(`Failed: ${failed}`));
+  console.log(`  ${parts.join('  ')}`);
 
   if (options.dryRun) {
     console.log(chalk.yellow('\nDry run complete. No agent was executed.'));
   } else if (failed > 0) {
     console.log(chalk.red('\nSome specs failed. Check the output above for details.'));
     process.exit(1);
+  } else if (skipped === results.length) {
+    console.log(chalk.yellow('\nAll specs unchanged. Use --force to regenerate.'));
   } else {
     console.log(chalk.bold.green('\nAll specs completed successfully!'));
   }

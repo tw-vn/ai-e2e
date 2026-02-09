@@ -1,6 +1,7 @@
 import { spawn, type ChildProcess } from 'node:child_process';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
+import * as crypto from 'node:crypto';
 
 export interface AgentOptions {
   model?: string;
@@ -22,6 +23,47 @@ export interface BuildPromptOptions {
   validateOnly?: boolean;
 }
 
+export interface SpecChangeResult {
+  changed: boolean;
+  reason: string;
+  currentHash: string;
+}
+
+export function computeSpecHash(specContent: string): string {
+  return crypto.createHash('md5').update(specContent).digest('hex');
+}
+
+export function checkSpecChanged(specPath: string, testsDir: string): SpecChangeResult {
+  const specContent = fs.readFileSync(specPath, 'utf-8');
+  const currentHash = computeSpecHash(specContent);
+  const specName = path.basename(specPath, '.md');
+  const hashFile = path.join(testsDir, specName, '.spec-hash');
+
+  if (!fs.existsSync(hashFile)) {
+    return { changed: true, reason: 'No previous hash found (first run)', currentHash };
+  }
+
+  const previousHash = fs.readFileSync(hashFile, 'utf-8').trim();
+
+  if (previousHash === currentHash) {
+    return { changed: false, reason: 'Spec content unchanged', currentHash };
+  }
+
+  return { changed: true, reason: 'Spec content has changed', currentHash };
+}
+
+export function saveSpecHash(specPath: string, testsDir: string, hash: string): void {
+  const specName = path.basename(specPath, '.md');
+  const testDir = path.join(testsDir, specName);
+
+  if (!fs.existsSync(testDir)) {
+    fs.mkdirSync(testDir, { recursive: true });
+  }
+
+  const hashFile = path.join(testDir, '.spec-hash');
+  fs.writeFileSync(hashFile, hash);
+}
+
 export function buildPrompt(
   specPath: string,
   testsDir: string,
@@ -32,95 +74,103 @@ export function buildPrompt(
   const testDir = `${testsDir}/${specName}`;
   const testFile = `${testDir}/${specName}.spec.ts`;
 
-  const skipReviewNote = options.skipReview
-    ? '\n**NOTE: Running in CI mode - skip user review steps and execute automatically.**'
+  const modeNotes: string[] = [];
+  if (options.skipReview) {
+    modeNotes.push('**CI MODE**: Skip user review steps (step4) and execute automatically.');
+  }
+  if (options.validateOnly) {
+    modeNotes.push('**VALIDATE-ONLY MODE**: Only validate existing tests, do not generate new ones.');
+  }
+
+  const modeSection = modeNotes.length > 0
+    ? `\n# Mode\n${modeNotes.join('\n')}\n`
     : '';
 
-  const validateOnlyNote = options.validateOnly
-    ? '\n**NOTE: Running in validate-only mode - only validate existing tests, do not generate new ones.**'
-    : '';
+  return `You are an AI-powered E2E test generator. Execute the following workflow based on the mk-e2e command.
+${modeSection}
+# Target Spec
+- **Spec File**: ${specPath}
+- **Test Output Directory**: ${testDir}/
+- **Test File**: ${testFile}
 
-  return `You are an AI-powered E2E test generator and validator. Follow the instructions below and the rules in .cursor/rules/ directory.
-${skipReviewNote}${validateOnlyNote}
-
-# Task
-Generate, validate, and auto-fix E2E tests from the markdown specification.
-
-# Spec File: ${specPath}
-# Test Output Directory: ${testDir}/
-
-# Specification Content:
+# Specification Content
 \`\`\`markdown
 ${specContent}
 \`\`\`
 
-# Execution Steps
+# Workflow (based on mk-e2e command)
 
-## Step 1: Parse Specification
-Follow @test-parser rules to parse the markdown specification.
-- Identify all test cases (sections with "Case" in title)
-- Extract GIVEN-WHEN-THEN prompts
-- Map dependencies between sections
+## Terms
+- \`file\`: the markdown test prompt file
+- \`title section\`: headings (#/##/###/####/#####)
+- \`GIVEN-WHEN-THEN\`: test case format
+- \`test section\`: code like \`test("title") { ... }\`
 
-## Step 2: Create/Update Test Structure
-- Ensure directory exists: ${testDir}/
-- Ensure test file exists: ${testFile}
-- Create pages/ directory for Page Objects
-- For each Case section: create a \`test("title", async ({ page }) => { ... })\`
-- For each non-Case section: create helper functions
+## Step 0: Timestamp
+Save the current time for execution tracking.
 
-## Step 3: Create Execution Plan
-Create ${testDir}/plan.md with:
-- List of all test cases to generate/validate
-- Dependencies between tests
-- Page Objects needed
-- Todo checklist for tracking progress
+## Step 1: Parse
+Follow @test-parser rules to parse the spec file.
+- Read the markdown specification
+- Generate test structure in \`${testFile}\`
 
-## Step 4: Generate Test Content with MCP
-For each test case that needs implementation:
+## Step 2: Create Test File
+For every \`\${file}-\${Case title}\` combination:
+- Ensure \`${testDir}/\` directory exists
+- Ensure \`${testFile}\` exists (create if needed)
 
-### 4a. Use Playwright MCP
+## Step 3: Record Plan & Todo
+Create \`${testDir}/plan.md\` with detailed execution plan:
+
+### 3.1 Create Basic Structure
+- Each section with "Case" in title + GIVEN-WHEN-THEN → \`test("title") { ... }\`
+- Each non-Case section → \`function <normalizedTitle>() {}\`
+- Mark empty cases as "needs generation"
+
+### 3.2 Create Page Objects
+- Analyze GIVEN-WHEN-THEN prompts
+- Follow @page-object rules to create PageObject files in \`${testDir}/pages/\`
+
+### 3.3 Generate Test Content Plan
+For each empty test section/function, plan generation using **Playwright MCP**:
+
+#### Sub-step: Run with MCP
 - Follow @playwright-gen rules
-- Use browser_navigate, browser_snapshot, browser_click, browser_type tools
-- **IMPORTANT**: Never use browser_take_screenshot, use browser_snapshot instead
-- Close browser after each test scenario
+- Use browser_navigate, browser_snapshot, browser_click, browser_type
+- **NEVER use browser_take_screenshot** (use browser_snapshot instead)
+- Close browser after each scenario
 
-### 4b. Generate Code from MCP Execution
-- Create Page Objects following @page-object rules
-- Use locators discovered from MCP browser automation
-- Follow @playwright-testing rules for best practices
+#### Sub-step: Refactor Code
+- Follow @playwright-testing rules
+- Fill PageObject content with discovered locators
 - Use chaining and filtering for robust locators
 
-### 4c. Run Tests to Validate
-\`\`\`bash
-npm run test -- ${specName}.spec.ts
-\`\`\`
+#### Sub-step: Run Test
+- Run: \`npm run test -- ${specName}.spec.ts\`
+- If test fails: re-run the failed GIVEN-WHEN-THEN with MCP **ONCE**
+- If still failing: add \`#TODO:\` comment and continue (no infinite loops)
 
-### 4d. Auto-Fix on Failure
-If tests fail:
-1. Re-run the failed GIVEN-WHEN-THEN with Playwright MCP **ONCE**
-2. Update test code based on MCP execution
-3. Re-run tests to verify fix
-4. If still failing: add #TODO comment and continue (do not loop)
+## Step 4: Review Plan
+${options.skipReview ? '**SKIPPED (CI mode)** - Execute immediately without user review.' : '- Review plan.md for correctness\n- Summarize steps as todo list\n- Pause for user review before execution'}
 
-## Step 5: Finalize
-- Update plan.md with execution results and timing
-- Create ${testDir}/locators.txt with all locators in format: name:selector
-- Mark all completed items in plan.md
+## Step 5: Execute Plan
+- Follow the plan in \`${testDir}/plan.md\`
+- Update todo list as steps complete
+- Flag failures with \`#TODO:\` comments
+
+**CRITICAL: ONLY change test content based on Playwright MCP execution! NEVER guess locators!**
+
+## Step 6: Finalize
+- Write total execution time in plan.md
+- Create \`${testDir}/locators.txt\` with format: \`locator_name:selector\`
 
 # Rules References
 - @test-parser - Parse markdown specifications
-- @playwright-gen - Use Playwright MCP for browser automation
-- @playwright-testing - Test best practices and locator strategies
+- @playwright-gen - Playwright MCP browser automation
+- @playwright-testing - Test best practices
 - @page-object - Page Object Model patterns
 
-# Important
-- **ONLY change test content based on actual Playwright MCP execution**
-- **Never assume locators - always verify with browser_snapshot**
-- **Each test must be independent**
-- **Use Page Objects for maintainability**
-
-Begin by reading the specification and creating the execution plan.`;
+Begin execution now.`;
 }
 
 export function runCursorAgent(prompt: string, options: AgentOptions = {}): Promise<AgentResult> {
@@ -143,7 +193,6 @@ export function runCursorAgent(prompt: string, options: AgentOptions = {}): Prom
     const child: ChildProcess = spawn('agent', args, {
       stdio: 'inherit',
       cwd: options.cwd || process.cwd(),
-      shell: true,
     });
 
     let timeoutId: NodeJS.Timeout | undefined;

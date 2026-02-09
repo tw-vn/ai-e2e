@@ -4,5 +4,12 @@ export type { ParsedSection, ParsedFile, ParserOutput } from './core/test-parser
 export { loadConfig, getDefaultConfig } from './core/config.js';
 export type { AiE2eConfig } from './core/config.js';
 
-export { runCursorAgent, buildPrompt, checkCursorCliInstalled } from './core/cursor-agent.js';
-export type { AgentOptions, AgentResult, BuildPromptOptions } from './core/cursor-agent.js';
+export {
+  runCursorAgent,
+  buildPrompt,
+  checkCursorCliInstalled,
+  checkSpecChanged,
+  saveSpecHash,
+  computeSpecHash,
+} from './core/cursor-agent.js';
+export type { AgentOptions, AgentResult, BuildPromptOptions, SpecChangeResult } from './core/cursor-agent.js';

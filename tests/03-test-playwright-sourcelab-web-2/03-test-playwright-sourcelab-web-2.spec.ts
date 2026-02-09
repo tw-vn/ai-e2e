@@ -26,7 +26,7 @@ test.describe('Complete checkout flow successfully', () => {
     await loginPage.login('standard_user', 'secret_sauce');
   });
 
-  test('Successfully purchase "Sauce Labs Fleece Jacket"', async ({ page }) => {
+  test('Successfully purchase "Sauce Las Fleeece Jacket"', async ({ page }) => {
     await inventoryPage.addToCart('Sauce Labs Fleece Jacket');
     await inventoryPage.goToCart();
 
@@ -39,7 +39,7 @@ test.describe('Complete checkout flow successfully', () => {
     await checkoutOverviewPage.verifyPriceDisplayed();
     await checkoutOverviewPage.clickFinish();
 
-    await checkoutCompletePage.verifyConfirmationMessage('Thank you for your order!');
+    await checkoutCompletePage.verifyConfirmationMessage('Thank you for your order');
     await checkoutCompletePage.takeScreenshot();
   });
 });

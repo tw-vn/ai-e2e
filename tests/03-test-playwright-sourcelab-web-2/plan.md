@@ -1,60 +1,56 @@
-# Test Plan: 03-test-playwright-sourcelab-web-2 (Refresh)
+# Test Plan: 03-test-playwright-sourcelab-web-2
 
-**Start Time:** Friday Jan 9, 2026 17:23:45
-**End Time:** Friday Jan 9, 2026 17:35:10
-**Total Duration:** 11 minutes 25 seconds
+**Start Time:** 2026-02-09T13:24:50+0800
 **Target Site:** https://www.saucedemo.com
 
-## Parsed Structure
+## Parsed Structure (test-parser)
 
-### Background (Helper Function)
-- Given the user is on the login page
-- And the user logs in with standard_user / secret_sauce
+### Feature: Complete checkout flow successfully
+- **Background** (beforeEach): Given login page → login with standard_user / secret_sauce
+- **Scenario:** Successfully purchase "Sauce Las Fleeece Jacket" → single `test("...")` block
 
-### Case: Successfully purchase "Sauce Labs Fleece Jacket"
-- When user adds product to cart
-- And navigates to cart
-- And clicks checkout
-- And enters John Doe 12345
-- Then verify overview
-- Then verify product name and price
-- When click finish
-- Then verify confirmation and take screenshot
+### GIVEN-WHEN-THEN steps
+1. Background: user on login page; user logs in (valid username/password)
+2. When: user adds product to cart
+3. And: navigates to cart page
+4. And: clicks checkout button
+5. And: enters checkout information (John, Doe, 12345)
+6. Then: checkout overview page displayed
+7. And: product name should be as specified; product price displayed correctly
+8. When: user clicks finish button
+9. Then: order confirmation page displayed (screenshot)
+10. And: message "Thank you for your order" visible
 
 ---
 
 ## Execution Plan
 
-### Think-Step 1: Basic Structure ✅
-- [x] Verify/Update `03-test-playwright-sourcelab-web-2.spec.ts` structure
-- [x] Ensure helper functions and test case blocks exist
+### Step 1: Basic structure
+- [x] Test file: `tests/03-test-playwright-sourcelab-web-2/03-test-playwright-sourcelab-web-2.spec.ts`
+- [x] One describe, beforeEach for background, one test for scenario
 
-### Think-Step 2: Page Objects ✅
-- [x] Reuse/Update existing Page Objects in `pages/` directory:
-  - LoginPage, InventoryPage, CartPage, CheckoutInfoPage, CheckoutOverviewPage, CheckoutCompletePage
+### Step 2: Page objects
+- [x] LoginPage, InventoryPage, CartPage, CheckoutInfoPage, CheckoutOverviewPage, CheckoutCompletePage in `pages/`
 
-### Think-Step 3: Generate/Update Content with Playwright MCP ✅
-- [x] **Step 3.1: Login & Navigation**
-  - Run prompts with Playwright MCP to verify login flow (Follow @playwright-gen)
-  - Refactor LoginPage if needed (Follow @playwright-testing)
-- [x] **Step 3.2: Product Selection**
-  - Use Playwright MCP to find the correct product name (likely "Sauce Labs Fleece Jacket")
-  - Update InventoryPage if needed
-- [x] **Step 3.3: Checkout Flow**
-  - Run checkout prompts with MCP to verify locators
-  - Update Page Objects (CartPage, CheckoutInfoPage, CheckoutOverviewPage)
-- [x] **Step 3.4: Final Verification**
-  - Verify confirmation message and screenshot capture
+### Step 3: Content (MCP-verified)
+- [x] Product on site: **Sauce Labs Fleece Jacket** (spec text "Sauce Las Fleeece Jacket" in title; implementation uses actual product name)
+- [x] Confirmation message on site: **Thank you for your order!** (assertion uses toContainText('Thank you for your order'))
+- [x] Screenshot: use `expect(page).toHaveScreenshot()` per @playwright-testing (no browser_take_screenshot in MCP)
+- [x] MCP flow run: login → inventory → add jacket → cart → checkout → info (John, Doe, 12345) → overview → finish → confirmation. All locators verified.
 
-### Think-Step 4: Final Run & Validation ✅
-- [x] Run `npm run test -- 03-test-playwright-sourcelab-web-2.spec.ts`
-- [x] Create/Update `locators.txt`
+### Step 4: Run test
+- [x] Run: `npm run test -- tests/03-test-playwright-sourcelab-web-2/03-test-playwright-sourcelab-web-2.spec.ts`
+- **Result:** Failed – Playwright browser not installed (Executable doesn't exist at chromium_headless_shell).
+- **#TODO:** Run `npx playwright install` (or `npx playwright install chromium`) then re-run the test locally.
+
+### Step 5: Finalize
+- [x] Execution time recorded below
+- [x] `locators.txt` updated (format: locator_name:selector)
 
 ---
 
-## TODO List
-- [x] Task 1: Initialize structure and plan [completed]
-- [x] Task 2: Verify login and product search with MCP [completed]
-- [x] Task 3: Complete checkout flow with MCP (Re-creating files) [completed]
-- [x] Task 4: Final test execution and report [completed]
+## Execution Time
 
+- **Start:** 2026-02-09T13:24:50+0800
+- **End:** 2026-02-09T13:28:00+0800 (approximate)
+- **Total:** ~3 min (parse, plan, MCP verification, plan update, finalize)

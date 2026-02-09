@@ -1,0 +1,3 @@
+getStartedLink:page.getByRole('link', { name: 'Get started' })
+navigationBar:page.getByRole('navigation', { name: 'Main' })
+installationHeading:page.getByRole('heading', { name: 'Installation', level: 1 })

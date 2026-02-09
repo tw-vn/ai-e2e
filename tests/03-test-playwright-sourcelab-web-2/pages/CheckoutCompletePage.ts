@@ -10,12 +10,10 @@ export class CheckoutCompletePage {
   }
 
   async verifyConfirmationMessage(message: string) {
-    await expect(this.confirmationHeader).toHaveText(message);
+    await expect(this.confirmationHeader).toContainText(message);
   }
 
   async takeScreenshot() {
-    await this.page.screenshot({
-      path: 'tests/03-test-playwright-sourcelab-web-2/Successfully-purchase-Sauce-Labs-Fleece-Jacket.png',
-    });
+    await expect(this.page).toHaveScreenshot();
   }
 }

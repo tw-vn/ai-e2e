@@ -3,6 +3,7 @@ password:[data-test="password"]
 login_button:[data-test="login-button"]
 inventory_item:.inventory_item
 add_to_cart_button:button:has-text("Add to cart")
+add_to_cart_fleece_jacket:[data-test="add-to-cart-sauce-labs-fleece-jacket"]
 shopping_cart_link:[data-test="shopping-cart-link"]
 checkout_button:[data-test="checkout"]
 first_name_input:[data-test="firstName"]

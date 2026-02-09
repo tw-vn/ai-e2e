@@ -13,3 +13,6 @@
 .env.development.local
 .env.test.local
 .env.production.local
+
+# AI E2E spec hash files (used for change detection)
+**/.spec-hash

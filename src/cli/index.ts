@@ -21,6 +21,7 @@ program
   .option('-i, --input <path>', 'Spec file or directory containing spec files', 'src/cases')
   .option('-o, --output <dir>', 'Output directory for tests', 'tests')
   .option('-m, --model <name>', 'Cursor model to use', 'auto')
+  .option('-f, --force', 'Force regeneration even if spec unchanged')
   .option('--dry-run', 'Show the prompt without executing Cursor agent')
   .option('--timeout <ms>', 'Timeout for Cursor agent in milliseconds', '300000')
   .option('--ci', 'CI mode: skip user review steps and execute automatically')
